@@ -28,7 +28,7 @@ export const getJobPostings = function (req: Request, res: Response) {
 };
 
 export const getJobPostingById = function (req: Request<GetJobPostingByIdInput>, res: Response) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
 
   getSingleById(id, (error, result) => {
     if (error) {
@@ -62,7 +62,7 @@ export const createJobPosting = function (req: Request<object, object, CreateJob
 };
 
 export const deleteJobPostingById = function (req: Request<DeleteJobPostingByIdInput>, res: Response) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
 
   deleteSingleById(id, (error, deleted) => {
     if (error) {

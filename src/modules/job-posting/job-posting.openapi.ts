@@ -13,6 +13,7 @@
  *         id:
  *           type: integer
  *           format: int32
+ *           readOnly: true
  *           example: 2
  *         title:
  *           type: string

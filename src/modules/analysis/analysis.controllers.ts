@@ -29,7 +29,7 @@ export const getAnalyses = function (req: Request, res: Response) {
 
 
 export const getAnalysisById = function (req: Request<GetAnalysisByIdInput>, res: Response) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
 
   getSingleById(id, (error, result) => {
     if (error) {
@@ -66,7 +66,7 @@ export const createAnalysis = function (req: Request<object, object, CreateAnaly
 };
 
 export const deleteAnalysisById = function (req: Request<DeleteAnalysisByIdInput>, res: Response) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
 
   deleteSingleById(id, (error, deleted) => {
     if (error) {

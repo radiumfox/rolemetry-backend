@@ -16,6 +16,7 @@
  *         id:
  *           type: integer
  *           format: int32
+ *           readOnly: true
  *           example: 7
  *         resume_id:
  *           type: integer

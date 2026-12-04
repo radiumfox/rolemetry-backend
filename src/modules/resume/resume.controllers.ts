@@ -24,7 +24,7 @@ export const getResumes = function (req: Request, res: Response) {
 };
 
 export const getResumeById = function (req: Request<GetResumeByIdInput>, res: Response) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
 
   getSingleById(id, (error, result) => {
     if (error) {
@@ -59,7 +59,7 @@ export const createResume = function (req: Request<object, object, CreateResumeI
 
 
 export const deleteResumeById = function (req: Request<DeleteResumeByIdInput>, res: Response) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
 
   deleteSingleById(id, (error, deleted) => {
     if (error) {

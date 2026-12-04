@@ -11,7 +11,7 @@ export const getQueries = (tableName: string) => {
       });
   };
 
-  const getSingleById = function <TResult>(id: string, callback: (error: unknown, result?: TResult) => void) {
+  const getSingleById = function <TResult>(id: number, callback: (error: unknown, result?: TResult) => void) {
     db.one(`SELECT * FROM ${tableName} WHERE id = $1`, [id])
       .then((result) => {
         callback(null, result);
@@ -45,7 +45,7 @@ export const getQueries = (tableName: string) => {
       });
   };
 
-  const deleteSingleById = function (id: string, callback: (error: unknown, result?: boolean) => void) {
+  const deleteSingleById = function (id: number, callback: (error: unknown, result?: boolean) => void) {
     db.result(`DELETE FROM ${tableName} WHERE id = $1`, [id])
       .then((result) => {
         callback(null, Boolean(result.rowCount));
