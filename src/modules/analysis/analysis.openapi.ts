@@ -14,17 +14,17 @@
  *         - created_at
  *       properties:
  *         id:
- *           type: string
- *           format: uuid
- *           example: 77d1147d-36dc-4d5a-b167-9ad8cf5ee107
+ *           type: integer
+ *           format: int32
+ *           example: 7
  *         resume_id:
- *           type: string
- *           format: uuid
- *           example: 3f8c1e52-0b7d-4a91-8c6e-1d2f5b7a9e30
+ *           type: integer
+ *           format: int32
+ *           example: 2
  *         job_posting_id:
- *           type: string
- *           format: uuid
- *           example: b6d9a4c1-52e8-4f3b-9a70-8c1e2d3f4b5a
+ *           type: integer
+ *           format: int32
+ *           example: 41
  *         score:
  *           type: integer
  *           minimum: 0
@@ -91,8 +91,8 @@
  *       in: path
  *       required: true
  *       schema:
- *         type: string
- *         format: uuid
+ *         type: integer
+ *         format: int32
  *   responses:
  *     ValidationError:
  *       description: Request validation failed

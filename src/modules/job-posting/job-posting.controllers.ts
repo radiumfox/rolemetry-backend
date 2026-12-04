@@ -42,14 +42,13 @@ export const getJobPostingById = function (req: Request<GetJobPostingByIdInput>,
 };
 
 export const createJobPosting = function (req: Request<object, object, CreateJobPostingInput>, res: Response) {
-  const id = req.body.id;
   const title = req.body.title;
   const description = req.body.description;
   const created_at = req.body.created_at;
 
   addSingle(
     JOB_POSTING_ALLOWED_FIELDS,
-    [id, title, description, created_at],
+    [title, description, created_at],
     (error, result) => {
       if (error) {
         const { status, code, message } = mapError(error);

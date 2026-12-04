@@ -1,18 +1,17 @@
 import { z } from 'zod';
 
 export const createJobPostingSchema = z.object({
-  id: z.uuid(),
   title: z.string(),
   description: z.string(),
   created_at: z.iso.datetime(),
 });
 
 export const getJobPostingByIdSchema = z.object({
-  id: z.uuid()
+  id: z.string().regex(/^\d+$/)
 });
 
 export const deleteJobPostingByIdSchema = z.object({
-  id: z.uuid()
+  id: z.string().regex(/^\d+$/)
 });
 
 export type CreateJobPostingInput = z.infer<typeof createJobPostingSchema>;

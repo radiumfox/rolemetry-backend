@@ -11,9 +11,9 @@
  *         - created_at
  *       properties:
  *         id:
- *           type: string
- *           format: uuid
- *           example: b6d9a4c1-52e8-4f3b-9a70-8c1e2d3f4b5a
+ *           type: integer
+ *           format: int32
+ *           example: 2
  *         title:
  *           type: string
  *           example: Senior Frontend Engineer
@@ -40,6 +40,6 @@
  *       in: path
  *       required: true
  *       schema:
- *         type: string
- *         format: uuid
+ *         type: integer
+ *         format: int32
  */

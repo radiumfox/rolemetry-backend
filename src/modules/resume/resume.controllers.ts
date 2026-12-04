@@ -38,14 +38,13 @@ export const getResumeById = function (req: Request<GetResumeByIdInput>, res: Re
 };
 
 export const createResume = function (req: Request<object, object, CreateResumeInput>, res: Response) {
-  const id = req.body.id;
   const file_name = req.body.file_name;
   const extracted_text = req.body.extracted_text;
   const created_at = req.body.created_at;
 
   addSingle(
     RESUME_ALLOWED_FIELDS,
-    [id, file_name, extracted_text, created_at],
+    [file_name, extracted_text, created_at],
     (error, result) => {
       if (error) {
         const { status, code, message } = mapError(error);

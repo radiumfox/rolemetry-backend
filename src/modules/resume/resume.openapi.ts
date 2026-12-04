@@ -11,9 +11,9 @@
  *         - created_at
  *       properties:
  *         id:
- *           type: string
- *           format: uuid
- *           example: 3f8c1e52-0b7d-4a91-8c6e-1d2f5b7a9e30
+ *           type: integer
+ *           format: int32
+ *           example: 10
  *         file_name:
  *           type: string
  *           example: cv.pdf
@@ -39,6 +39,6 @@
  *       in: path
  *       required: true
  *       schema:
- *         type: string
- *         format: uuid
+ *         type: integer
+ *         format: int32
  */

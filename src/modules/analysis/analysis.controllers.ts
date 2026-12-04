@@ -43,7 +43,6 @@ export const getAnalysisById = function (req: Request<GetAnalysisByIdInput>, res
 };
 
 export const createAnalysis = function (req: Request<object, object, CreateAnalysisInput>, res: Response) {
-  const id = req.body.id;
   const resume_id = req.body.resume_id;
   const job_posting_id = req.body.job_posting_id;
   const score = req.body.score;
@@ -53,7 +52,7 @@ export const createAnalysis = function (req: Request<object, object, CreateAnaly
 
   addSingle(
     ANALYSIS_ALLOWED_FIELDS,
-    [id, resume_id, job_posting_id, score, breakdown, suggestions, created_at],
+    [resume_id, job_posting_id, score, breakdown, suggestions, created_at],
     (error, result) => {
       if (error) {
         const { status, code, message } = mapError(error);
