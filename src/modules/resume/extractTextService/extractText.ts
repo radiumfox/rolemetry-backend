@@ -3,13 +3,9 @@ import { TextExtractionError } from '@/modules/resume/errors.js';
 import { ERROR_CODES } from '@/lib/errors/constants.js';
 import { normalizeText } from './normalizeText.js';
 import { extractors } from './extractors.js';
+import type { ExtractedResumeText, UploadedFile } from './types.js';
 
-export interface ExtractedResumeText {
-    fileName: string;
-    text: string;
-}
-
-export const extractResumeText = async (file: Express.Multer.File): Promise<ExtractedResumeText> => {
+export const extractResumeText = async (file: UploadedFile): Promise<ExtractedResumeText> => {
   const extension = path.extname(file.originalname).toLowerCase();
   const extractor = extractors[extension];
 

@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { extractResumeText } from '@/modules/resume/extractTextService/extractText.js';
+import { TextExtractionError } from '@/modules/resume/errors.js';
+import { ERROR_CODES } from '@/lib/errors/constants.js';
+import type { UploadedFile } from '@/modules/resume/extractTextService/types.js';
+
+const { pdfGetText, pdfDestroy, mammothExtractRawText } = vi.hoisted(() => ({
+  pdfGetText: vi.fn<() => Promise<{ text: string }>>(),
+  pdfDestroy: vi.fn<() => Promise<void>>(),
+  mammothExtractRawText: vi.fn<(input: { buffer: Buffer }) => Promise<{ value: string; messages: string[] }>>(),
+}));
+
+vi.mock('pdf-parse', () => ({
+  PDFParse: class {
+    getText = pdfGetText;
+    destroy = pdfDestroy;
+  },
+}));
+
+vi.mock('mammoth', () => ({
+  default: { extractRawText: mammothExtractRawText },
+}));
+
+const createFile = (originalname: string, buffer: Buffer): UploadedFile => ({
+  originalname,
+  buffer,
+});
+
+const pdfBuffer = Buffer.from('%PDF-1.7\n');
+const docxBuffer = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
+
+describe('extractResumeText', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  test('Extracts text from .pdf file', async () => {
+    pdfGetText.mockResolvedValue({ text: '\uFEFF  Jane Doe\r\nSenior Developer\rSame  \t\n' });
+
+    const result = await extractResumeText(createFile('resume.pdf', pdfBuffer));
+
+    expect(pdfGetText).toHaveBeenCalledOnce();
+    expect(pdfDestroy).toHaveBeenCalledOnce();
+    expect(result).toEqual({
+      fileName: 'resume.pdf',
+      text: 'Jane Doe\nSenior Developer\nSame',
+    });
+  });
+
+  test('Extracts text from .docx file', async () => {
+    mammothExtractRawText.mockResolvedValue({
+      value: '\uFEFF  Jane Doe\r\nSenior Developer\rSame  \t\n',
+      messages: [],
+    });
+
+    const result = await extractResumeText(createFile('resume.docx', docxBuffer));
+
+    expect(mammothExtractRawText).toHaveBeenCalledOnce();
+    expect(mammothExtractRawText).toHaveBeenCalledWith({ buffer: docxBuffer });
+    expect(result).toEqual({
+      fileName: 'resume.docx',
+      text: 'Jane Doe\nSenior Developer\nSame',
+    });
+  });
+
+  test(`Throws ${ERROR_CODES.UNSUPPORTED_FILE_TYPE} error if extension is not correct`, async () => {
+    await expect(extractResumeText(createFile('resume.doc', docxBuffer))).rejects.toMatchObject({
+      name: 'TextExtractionError',
+      code: ERROR_CODES.UNSUPPORTED_FILE_TYPE,
+      message: 'Unsupported file type: .doc',
+    });
+  });
+
+  test(`Throws ${ERROR_CODES.INVALID_FILE_CONTENT} if file content doesn't match its extension`, async () => {
+    await expect(extractResumeText(createFile('resume.pdf', Buffer.from('not a pdf')))).rejects.toMatchObject({
+      name: 'TextExtractionError',
+      code: ERROR_CODES.INVALID_FILE_CONTENT,
+    });
+
+    expect(pdfGetText).not.toHaveBeenCalled();
+  });
+
+  test(`Throws ${ERROR_CODES.TEXT_EXTRACTION_FAILED} if extraction fails`, async () => {
+    const cause = new Error('Parser exploded');
+    pdfGetText.mockRejectedValue(cause);
+
+    const error = await extractResumeText(createFile('resume.pdf', pdfBuffer)).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(TextExtractionError);
+    expect(error).toMatchObject({
+      code: ERROR_CODES.TEXT_EXTRACTION_FAILED,
+      message: 'Could not extract text from the uploaded file.',
+      cause,
+    });
+    expect(pdfDestroy).toHaveBeenCalledOnce();
+  });
+});
