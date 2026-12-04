@@ -1,6 +1,6 @@
 exports.up = (pgm) => {
   pgm.createTable('resumes', {
-    id: { type: 'uuid', primaryKey: true, default: pgm.func('gen_random_uuid()') },
+    id:  { type: 'integer', primaryKey: true, sequenceGenerated: { precedence: 'BY DEFAULT' } },
     file_name: { type: 'text', notNull: true },
     extracted_text: { type: 'text', notNull: true },
     created_at: { type: 'timestamptz', notNull: true, default: pgm.func('now()') },
