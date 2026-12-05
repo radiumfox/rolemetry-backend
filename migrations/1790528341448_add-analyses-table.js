@@ -9,6 +9,10 @@ exports.up = (pgm) => {
     job_posting_id: { type: 'integer', references: 'job_postings', onDelete: 'SET NULL' },
   });
 
+  pgm.addConstraint('analyses', 'analyses_resume_id_job_posting_id_key', {
+    unique: ['resume_id', 'job_posting_id'],
+  });
+
   pgm.createIndex('analyses', 'resume_id');
   pgm.createIndex('analyses', 'job_posting_id');
 };
