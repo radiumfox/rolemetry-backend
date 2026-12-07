@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
 export const createAnalysisSchema = z.object({
-  id: z.uuid(),
-  resume_id: z.uuid(),
-  job_posting_id: z.uuid(),
+  resume_id: z.int().positive(),
+  job_posting_id: z.int().positive(),
   score: z.int().min(0).max(100),
   breakdown: z.json(),
   suggestions: z.array(z.string()),
@@ -11,11 +10,11 @@ export const createAnalysisSchema = z.object({
 });
 
 export const getAnalysisByIdSchema = z.object({
-  id: z.uuid()
+  id: z.string().regex(/^\d+$/)
 });
 
 export const deleteAnalysisByIdSchema = z.object({
-  id: z.uuid()
+  id: z.string().regex(/^\d+$/)
 });
 
 export type CreateAnalysisInput = z.infer<typeof createAnalysisSchema>;

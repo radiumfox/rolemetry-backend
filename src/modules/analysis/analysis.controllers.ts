@@ -29,7 +29,7 @@ export const getAnalyses = function (req: Request, res: Response) {
 
 
 export const getAnalysisById = function (req: Request<GetAnalysisByIdInput>, res: Response) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
 
   getSingleById(id, (error, result) => {
     if (error) {
@@ -43,7 +43,6 @@ export const getAnalysisById = function (req: Request<GetAnalysisByIdInput>, res
 };
 
 export const createAnalysis = function (req: Request<object, object, CreateAnalysisInput>, res: Response) {
-  const id = req.body.id;
   const resume_id = req.body.resume_id;
   const job_posting_id = req.body.job_posting_id;
   const score = req.body.score;
@@ -53,7 +52,7 @@ export const createAnalysis = function (req: Request<object, object, CreateAnaly
 
   addSingle(
     ANALYSIS_ALLOWED_FIELDS,
-    [id, resume_id, job_posting_id, score, breakdown, suggestions, created_at],
+    [resume_id, job_posting_id, score, breakdown, suggestions, created_at],
     (error, result) => {
       if (error) {
         const { status, code, message } = mapError(error);
@@ -67,7 +66,7 @@ export const createAnalysis = function (req: Request<object, object, CreateAnaly
 };
 
 export const deleteAnalysisById = function (req: Request<DeleteAnalysisByIdInput>, res: Response) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
 
   deleteSingleById(id, (error, deleted) => {
     if (error) {
