@@ -9,7 +9,8 @@ export default tseslint.config(
     rules: {
       quotes: ['error', 'single'],
       semi: ['error', 'always'],
-      indent: ['error', 2]
+      indent: ['error', 2],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }]
     },
   }
 );

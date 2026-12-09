@@ -3,7 +3,7 @@ import { isPgDatabaseError } from '@/lib/db/errors/guards.js';
 import { mapPgDatabaseError } from '@/lib/db/errors/mapper.js';
 import {ERROR_CODES, FALLBACK_ERROR} from '@/lib/errors/constants.js';
 import { HttpError } from '@/lib/errors/httpError.js';
-import multer from "multer";
+import multer from 'multer';
 
 export const mapError = (error: unknown): MappedError => {
   if (isPgDatabaseError(error)) {

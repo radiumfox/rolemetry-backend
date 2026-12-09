@@ -3,9 +3,9 @@ import {getQueries} from '@/lib/db/queries.js';
 import {type Request, type Response} from 'express';
 import {RESUME_ALLOWED_FIELDS, RESUMES_TABLE_NAME} from './config.js';
 import {DeleteResumeByIdInput, GetResumeByIdInput} from '@/modules/resume/resume.schemas.js';
-import {HttpError} from "@/lib/errors/httpError.js";
-import {ERROR_CODES} from "@/lib/errors/constants.js";
-import {extractDocumentText} from "@/modules/resume/extractTextService/extractText.js";
+import {HttpError} from '@/lib/errors/httpError.js';
+import {ERROR_CODES} from '@/lib/errors/constants.js';
+import {extractDocumentText} from '@/modules/resume/extractTextService/extractText.js';
 
 const {
   getAll,
