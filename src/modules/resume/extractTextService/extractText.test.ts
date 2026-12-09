@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { extractResumeText } from '@/modules/resume/extractTextService/extractText.js';
+import { extractDocumentText } from '@/modules/resume/extractTextService/extractText.js';
 import { TextExtractionError } from '@/modules/resume/errors.js';
 import { ERROR_CODES } from '@/lib/errors/constants.js';
 import type { UploadedFile } from '@/modules/resume/extractTextService/types.js';
@@ -37,7 +37,7 @@ describe('extractResumeText', () => {
   test('Extracts text from .pdf file', async () => {
     pdfGetText.mockResolvedValue({ text: '\uFEFF  Jane Doe\r\nSenior Developer\rSame  \t\n' });
 
-    const result = await extractResumeText(createFile('resume.pdf', pdfBuffer));
+    const result = await extractDocumentText(createFile('resume.pdf', pdfBuffer));
 
     expect(pdfGetText).toHaveBeenCalledOnce();
     expect(pdfDestroy).toHaveBeenCalledOnce();
@@ -53,7 +53,7 @@ describe('extractResumeText', () => {
       messages: [],
     });
 
-    const result = await extractResumeText(createFile('resume.docx', docxBuffer));
+    const result = await extractDocumentText(createFile('resume.docx', docxBuffer));
 
     expect(mammothExtractRawText).toHaveBeenCalledOnce();
     expect(mammothExtractRawText).toHaveBeenCalledWith({ buffer: docxBuffer });
@@ -64,7 +64,7 @@ describe('extractResumeText', () => {
   });
 
   test(`Throws ${ERROR_CODES.UNSUPPORTED_FILE_TYPE} error if extension is not correct`, async () => {
-    await expect(extractResumeText(createFile('resume.doc', docxBuffer))).rejects.toMatchObject({
+    await expect(extractDocumentText(createFile('resume.doc', docxBuffer))).rejects.toMatchObject({
       name: 'TextExtractionError',
       code: ERROR_CODES.UNSUPPORTED_FILE_TYPE,
       message: 'Unsupported file type: .doc',
@@ -72,7 +72,7 @@ describe('extractResumeText', () => {
   });
 
   test(`Throws ${ERROR_CODES.INVALID_FILE_CONTENT} if file content doesn't match its extension`, async () => {
-    await expect(extractResumeText(createFile('resume.pdf', Buffer.from('not a pdf')))).rejects.toMatchObject({
+    await expect(extractDocumentText(createFile('resume.pdf', Buffer.from('not a pdf')))).rejects.toMatchObject({
       name: 'TextExtractionError',
       code: ERROR_CODES.INVALID_FILE_CONTENT,
     });
@@ -84,7 +84,7 @@ describe('extractResumeText', () => {
     const cause = new Error('Parser exploded');
     pdfGetText.mockRejectedValue(cause);
 
-    const error = await extractResumeText(createFile('resume.pdf', pdfBuffer)).catch((caught: unknown) => caught);
+    const error = await extractDocumentText(createFile('resume.pdf', pdfBuffer)).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(TextExtractionError);
     expect(error).toMatchObject({

@@ -5,7 +5,7 @@ import { normalizeText } from './normalizeText.js';
 import { extractors } from './extractors.js';
 import type { ExtractedResumeText, UploadedFile } from './types.js';
 
-export const extractResumeText = async (file: UploadedFile): Promise<ExtractedResumeText> => {
+export const extractDocumentText = async (file: UploadedFile): Promise<ExtractedResumeText> => {
   const extension = path.extname(file.originalname).toLowerCase();
   const extractor = extractors[extension];
 

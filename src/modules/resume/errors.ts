@@ -1,4 +1,4 @@
-import {HttpError} from '@/lib/errors/httpError.js';
+import { HttpError } from '@/lib/errors/httpError.js';
 
 export class TextExtractionError extends HttpError {
   constructor(code: string, message: string, options?: ErrorOptions) {
