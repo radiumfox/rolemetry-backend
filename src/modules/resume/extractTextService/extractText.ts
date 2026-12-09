@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { TextExtractionError } from '@/modules/resume/errors.js';
-import { ERROR_CODES } from '@/lib/errors/constants.js';
+import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
 import { normalizeText } from './normalizeText.js';
 import { extractors } from './extractors.js';
 import type { ExtractedResumeText, UploadedFile } from './types.js';
@@ -10,11 +10,11 @@ export const extractDocumentText = async (file: UploadedFile): Promise<Extracted
   const extractor = extractors[extension];
 
   if (!extractor) {
-    throw new TextExtractionError(ERROR_CODES.UNSUPPORTED_FILE_TYPE, `Unsupported file type: ${extension}`);
+    throw new TextExtractionError(FILE_ERROR_CODES.UNSUPPORTED_FILE_TYPE, `Unsupported file type: ${extension}`);
   }
 
   if (!extractor.hasValidSignature(file.buffer)) {
-    throw new TextExtractionError(ERROR_CODES.INVALID_FILE_CONTENT, 'File content does not match its extension.');
+    throw new TextExtractionError(FILE_ERROR_CODES.INVALID_FILE_CONTENT, 'File content does not match its extension.');
   }
 
   let raw: string;
@@ -22,7 +22,7 @@ export const extractDocumentText = async (file: UploadedFile): Promise<Extracted
   try {
     raw = await extractor.extract(file.buffer);
   } catch (cause) {
-    throw new TextExtractionError(ERROR_CODES.TEXT_EXTRACTION_FAILED, 'Could not extract text from the uploaded file.', { cause });
+    throw new TextExtractionError(FILE_ERROR_CODES.TEXT_EXTRACTION_FAILED, 'Could not extract text from the uploaded file.', { cause });
   }
 
   const text = normalizeText(raw);

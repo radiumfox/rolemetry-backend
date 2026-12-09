@@ -44,7 +44,11 @@ app.use(`${API_PREFIX}/analyses`, analysisRouter);
 app.use(`${API_PREFIX}/resumes`, resumeRouter);
 app.use(`${API_PREFIX}/job-postings`, jobPostingRouter);
 
-app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
   const { status, code, message } = mapError(error);
   res.status(status).json({ status, code, message });
 });

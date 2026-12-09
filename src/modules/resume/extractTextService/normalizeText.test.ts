@@ -1,5 +1,5 @@
 import { expect, test, describe } from 'vitest';
-import { ERROR_CODES } from '@/lib/errors/constants.js';
+import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
 import { normalizeText } from './normalizeText.js';
 import { TextExtractionError } from '../errors.js';
 
@@ -11,7 +11,7 @@ describe('normalizeText', () => {
     expect(normalizeText(raw)).toBe('Jane Doe\nSenior Developer\nSame');
   });
 
-  test(`Throws ${ERROR_CODES.TEXT_EXTRACTION_FAILED} error if input is empty`, () => {
+  test(`Throws ${FILE_ERROR_CODES.TEXT_EXTRACTION_FAILED} error if input is empty`, () => {
     expect(() => normalizeText(rawEmpty)).toThrow(TextExtractionError);
   });
 });

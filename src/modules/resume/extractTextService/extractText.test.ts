@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { extractDocumentText } from '@/modules/resume/extractTextService/extractText.js';
 import { TextExtractionError } from '@/modules/resume/errors.js';
-import { ERROR_CODES } from '@/lib/errors/constants.js';
+import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
 import type { UploadedFile } from '@/modules/resume/extractTextService/types.js';
 
 const { pdfGetText, pdfDestroy, mammothExtractRawText } = vi.hoisted(() => ({
@@ -63,24 +63,24 @@ describe('extractResumeText', () => {
     });
   });
 
-  test(`Throws ${ERROR_CODES.UNSUPPORTED_FILE_TYPE} error if extension is not correct`, async () => {
+  test(`Throws ${FILE_ERROR_CODES.UNSUPPORTED_FILE_TYPE} error if extension is not correct`, async () => {
     await expect(extractDocumentText(createFile('resume.doc', docxBuffer))).rejects.toMatchObject({
       name: 'TextExtractionError',
-      code: ERROR_CODES.UNSUPPORTED_FILE_TYPE,
+      code: FILE_ERROR_CODES.UNSUPPORTED_FILE_TYPE,
       message: 'Unsupported file type: .doc',
     });
   });
 
-  test(`Throws ${ERROR_CODES.INVALID_FILE_CONTENT} if file content doesn't match its extension`, async () => {
+  test(`Throws ${FILE_ERROR_CODES.INVALID_FILE_CONTENT} if file content doesn't match its extension`, async () => {
     await expect(extractDocumentText(createFile('resume.pdf', Buffer.from('not a pdf')))).rejects.toMatchObject({
       name: 'TextExtractionError',
-      code: ERROR_CODES.INVALID_FILE_CONTENT,
+      code: FILE_ERROR_CODES.INVALID_FILE_CONTENT,
     });
 
     expect(pdfGetText).not.toHaveBeenCalled();
   });
 
-  test(`Throws ${ERROR_CODES.TEXT_EXTRACTION_FAILED} if extraction fails`, async () => {
+  test(`Throws ${FILE_ERROR_CODES.TEXT_EXTRACTION_FAILED} if extraction fails`, async () => {
     const cause = new Error('Parser exploded');
     pdfGetText.mockRejectedValue(cause);
 
@@ -88,7 +88,7 @@ describe('extractResumeText', () => {
 
     expect(error).toBeInstanceOf(TextExtractionError);
     expect(error).toMatchObject({
-      code: ERROR_CODES.TEXT_EXTRACTION_FAILED,
+      code: FILE_ERROR_CODES.TEXT_EXTRACTION_FAILED,
       message: 'Could not extract text from the uploaded file.',
       cause,
     });

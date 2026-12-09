@@ -4,7 +4,7 @@ import {type Request, type Response} from 'express';
 import {RESUME_ALLOWED_FIELDS, RESUMES_TABLE_NAME} from './config.js';
 import {DeleteResumeByIdInput, GetResumeByIdInput} from '@/modules/resume/resume.schemas.js';
 import {HttpError} from '@/lib/errors/httpError.js';
-import {ERROR_CODES} from '@/lib/errors/constants.js';
+import {FILE_ERROR_CODES} from '@/lib/errors/constants.js';
 import {extractDocumentText} from '@/modules/resume/extractTextService/extractText.js';
 
 const {
@@ -42,7 +42,7 @@ export const getResumeById = function (req: Request<GetResumeByIdInput>, res: Re
 
 export const createResume = async function (req: Request, res: Response) {
   if (!req.file) {
-    throw new HttpError(400, ERROR_CODES.MISSING_FILE, 'A file is required.');
+    throw new HttpError(400, FILE_ERROR_CODES.MISSING_FILE, 'A file is required.');
   }
 
   const { fileName, text } = await extractDocumentText(req.file);

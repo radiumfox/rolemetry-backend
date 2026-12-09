@@ -1,4 +1,4 @@
-import { ERROR_CODES } from '@/lib/errors/constants.js';
+import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
 import { TextExtractionError } from '../errors.js';
 
 export const normalizeText = (raw: string): string => {
@@ -9,7 +9,7 @@ export const normalizeText = (raw: string): string => {
 
   if (text.length === 0) {
     throw new TextExtractionError(
-      ERROR_CODES.TEXT_EXTRACTION_FAILED,
+      FILE_ERROR_CODES.TEXT_EXTRACTION_FAILED,
       'Extracted text is empty or whitespace-only.'
     );
   }
