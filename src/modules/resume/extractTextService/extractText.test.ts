@@ -1,21 +1,17 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { extractDocumentText } from '@/modules/resume/extractTextService/extractText.js';
-import { TextExtractionError } from '@/modules/resume/errors.js';
+import { TextExtractionError } from './utils/errors.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
 import { MAX_ARCHIVE_UNCOMPRESSED_BYTES, MAX_EXTRACTED_TEXT_CHARS } from '@/modules/resume/extractTextService/config.js';
 import type { UploadedFile } from '@/modules/resume/extractTextService/types.js';
 
-const { pdfGetText, pdfDestroy, mammothExtractRawText } = vi.hoisted(() => ({
-  pdfGetText: vi.fn<() => Promise<{ text: string }>>(),
-  pdfDestroy: vi.fn<() => Promise<void>>(),
+const { runPdfExtraction, mammothExtractRawText } = vi.hoisted(() => ({
+  runPdfExtraction: vi.fn<(buffer: Buffer) => Promise<string>>(),
   mammothExtractRawText: vi.fn<(input: { buffer: Buffer }) => Promise<{ value: string; messages: string[] }>>(),
 }));
 
-vi.mock('pdf-parse', () => ({
-  PDFParse: class {
-    getText = pdfGetText;
-    destroy = pdfDestroy;
-  },
+vi.mock('@/modules/resume/extractTextService/utils/pdfExtraction/runPdfExtraction.js', () => ({
+  runPdfExtraction,
 }));
 
 vi.mock('mammoth', () => ({
@@ -66,12 +62,12 @@ describe('extractResumeText', () => {
   });
 
   test('Extracts text from .pdf file', async () => {
-    pdfGetText.mockResolvedValue({ text: '\uFEFF  Jane Doe\r\nSenior Developer\rSame  \t\n' });
+    runPdfExtraction.mockResolvedValue('\uFEFF  Jane Doe\r\nSenior Developer\rSame  \t\n');
 
     const result = await extractDocumentText(createFile('resume.pdf', pdfBuffer));
 
-    expect(pdfGetText).toHaveBeenCalledOnce();
-    expect(pdfDestroy).toHaveBeenCalledOnce();
+    expect(runPdfExtraction).toHaveBeenCalledOnce();
+    expect(runPdfExtraction).toHaveBeenCalledWith(pdfBuffer);
     expect(result).toEqual({
       fileName: 'resume.pdf',
       text: 'Jane Doe\nSenior Developer\nSame',
@@ -137,12 +133,12 @@ describe('extractResumeText', () => {
       code: FILE_ERROR_CODES.INVALID_FILE_CONTENT,
     });
 
-    expect(pdfGetText).not.toHaveBeenCalled();
+    expect(runPdfExtraction).not.toHaveBeenCalled();
   });
 
   test(`Throws ${FILE_ERROR_CODES.TEXT_EXTRACTION_FAILED} if extraction fails`, async () => {
     const cause = new Error('Parser exploded');
-    pdfGetText.mockRejectedValue(cause);
+    runPdfExtraction.mockRejectedValue(cause);
 
     const error = await extractDocumentText(createFile('resume.pdf', pdfBuffer)).catch((caught: unknown) => caught);
 
@@ -152,6 +148,5 @@ describe('extractResumeText', () => {
       message: 'Could not extract text from the uploaded file.',
       cause,
     });
-    expect(pdfDestroy).toHaveBeenCalledOnce();
   });
 });

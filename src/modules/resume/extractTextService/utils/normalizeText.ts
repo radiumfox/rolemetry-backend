@@ -1,5 +1,5 @@
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { TextExtractionError } from '../errors.js';
+import { TextExtractionError } from './errors.js';
 
 export const normalizeText = (raw: string): string => {
   const text = raw

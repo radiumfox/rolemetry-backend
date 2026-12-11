@@ -1,6 +1,6 @@
 import mammoth from 'mammoth';
-import { PDFParse } from 'pdf-parse';
-import { getUncompressedZipSize } from './getUncompressedZipSize.js';
+import { getUncompressedZipSize } from './uncompressedZipSize/getUncompressedZipSize.js';
+import {runPdfExtraction} from './pdfExtraction/runPdfExtraction.js';
 
 interface Extractor {
     hasValidSignature: (buffer: Buffer) => boolean;
@@ -20,13 +20,6 @@ export const extractors: Readonly<Record<string, Extractor>> = {
   },
   '.pdf': {
     hasValidSignature: buffer => buffer.subarray(0, 5).toString('latin1') === '%PDF-',
-    extract: async buffer => {
-      const parser = new PDFParse({ data: buffer });
-      try {
-        return (await parser.getText({ pageJoiner: '' })).text;
-      } finally {
-        await parser.destroy();
-      }
-    },
+    extract: runPdfExtraction
   },
 };

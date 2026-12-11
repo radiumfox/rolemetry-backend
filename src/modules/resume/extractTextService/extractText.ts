@@ -1,8 +1,8 @@
 import path from 'node:path';
-import { TextExtractionError } from '@/modules/resume/errors.js';
+import { TextExtractionError } from './utils/errors.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { normalizeText } from './normalizeText.js';
-import { extractors } from './extractors.js';
+import { normalizeText } from './utils/normalizeText.js';
+import { extractors } from './utils/extractors.js';
 import { MAX_ARCHIVE_UNCOMPRESSED_BYTES, MAX_EXTRACTED_TEXT_CHARS } from './config.js';
 import type { ExtractedResumeText, UploadedFile } from './types.js';
 
