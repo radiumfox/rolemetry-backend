@@ -30,3 +30,10 @@ Do not use the following features:
 
 ## General code style
 - Single quotes
+
+## Response style
+- Answer the question asked, then stop. No preamble, recap, or restating the prompt.
+- Default budget: 8 sentences or 30 lines of code. Exceed only if I ask for a plan, review, or comparison.
+- Show the code, not prose about the code. Omit code if the question doesn't need it.
+- No alternatives, trade-off tables, or "here's how it works" unless I ask for them.
+- One file path + one snippet per answer when the question is "where is X".
