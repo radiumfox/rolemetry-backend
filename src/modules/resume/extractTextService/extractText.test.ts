@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { extractDocumentText } from '@/modules/resume/extractTextService/extractText.js';
 import { TextExtractionError } from '@/modules/resume/errors.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
+import { MAX_EXTRACTED_TEXT_CHARS } from '@/modules/resume/extractTextService/config.js';
 import type { UploadedFile } from '@/modules/resume/extractTextService/types.js';
 
 const { pdfGetText, pdfDestroy, mammothExtractRawText } = vi.hoisted(() => ({
@@ -60,6 +61,15 @@ describe('extractResumeText', () => {
     expect(result).toEqual({
       fileName: 'resume.docx',
       text: 'Jane Doe\nSenior Developer\nSame',
+    });
+  });
+
+  test(`Throws ${FILE_ERROR_CODES.TEXT_TOO_LARGE} if extracted text exceeds the limit`, async () => {
+    const longText = 'a'.repeat(MAX_EXTRACTED_TEXT_CHARS + 1);
+
+    await expect(extractDocumentText(createFile('resume.txt', Buffer.from(longText)))).rejects.toMatchObject({
+      name: 'TextExtractionError',
+      code: FILE_ERROR_CODES.TEXT_TOO_LARGE,
     });
   });
 

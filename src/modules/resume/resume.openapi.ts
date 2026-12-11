@@ -55,8 +55,9 @@
  *     ResumeUploadRejected:
  *       description: >-
  *         Upload rejected. `code` is one of MISSING_FILE (no file part named file),
- *         UNSUPPORTED_FILE_TYPE, INVALID_FILE_CONTENT, TEXT_EXTRACTION_FAILED, or a
- *         multer limit code such as LIMIT_UNEXPECTED_FILE or LIMIT_FILE_COUNT.
+ *         UNSUPPORTED_FILE_TYPE, INVALID_FILE_CONTENT, TEXT_EXTRACTION_FAILED,
+ *         TEXT_TOO_LARGE (extracted text exceeds 200000 characters), or a multer
+ *         limit code such as LIMIT_FIELD_COUNT, LIMIT_PART_COUNT or LIMIT_UNEXPECTED_FILE.
  *       content:
  *         application/json:
  *           schema:
