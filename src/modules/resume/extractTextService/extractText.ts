@@ -3,7 +3,7 @@ import { TextExtractionError } from '@/modules/resume/errors.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
 import { normalizeText } from './normalizeText.js';
 import { extractors } from './extractors.js';
-import { MAX_EXTRACTED_TEXT_CHARS } from './config.js';
+import { MAX_ARCHIVE_UNCOMPRESSED_BYTES, MAX_EXTRACTED_TEXT_CHARS } from './config.js';
 import type { ExtractedResumeText, UploadedFile } from './types.js';
 
 export const extractDocumentText = async (file: UploadedFile): Promise<ExtractedResumeText> => {
@@ -16,6 +16,21 @@ export const extractDocumentText = async (file: UploadedFile): Promise<Extracted
 
   if (!extractor.hasValidSignature(file.buffer)) {
     throw new TextExtractionError(FILE_ERROR_CODES.INVALID_FILE_CONTENT, 'File content does not match its extension.');
+  }
+
+  if (extractor.getDeclaredSize) {
+    const declaredSize = await extractor.getDeclaredSize(file.buffer);
+
+    if (declaredSize === null) {
+      throw new TextExtractionError(FILE_ERROR_CODES.INVALID_FILE_CONTENT, 'File archive is malformed.');
+    }
+
+    if (declaredSize > MAX_ARCHIVE_UNCOMPRESSED_BYTES) {
+      throw new TextExtractionError(
+        FILE_ERROR_CODES.TEXT_TOO_LARGE,
+        `Archive expands to more than ${MAX_ARCHIVE_UNCOMPRESSED_BYTES} bytes.`
+      );
+    }
   }
 
   let raw: string;

@@ -1,8 +1,10 @@
 import mammoth from 'mammoth';
 import { PDFParse } from 'pdf-parse';
+import { getUncompressedZipSize } from './getUncompressedZipSize.js';
 
 interface Extractor {
     hasValidSignature: (buffer: Buffer) => boolean;
+    getDeclaredSize?: (buffer: Buffer) => number | null | Promise<number | null>;
     extract: (buffer: Buffer) => Promise<string>;
 }
 
@@ -13,6 +15,7 @@ export const extractors: Readonly<Record<string, Extractor>> = {
   },
   '.docx': {
     hasValidSignature: buffer => buffer.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])),
+    getDeclaredSize: getUncompressedZipSize,
     extract: async buffer => (await mammoth.extractRawText({ buffer })).value,
   },
   '.pdf': {

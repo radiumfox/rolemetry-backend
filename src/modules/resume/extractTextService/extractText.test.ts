@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { extractDocumentText } from '@/modules/resume/extractTextService/extractText.js';
 import { TextExtractionError } from '@/modules/resume/errors.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { MAX_EXTRACTED_TEXT_CHARS } from '@/modules/resume/extractTextService/config.js';
+import { MAX_ARCHIVE_UNCOMPRESSED_BYTES, MAX_EXTRACTED_TEXT_CHARS } from '@/modules/resume/extractTextService/config.js';
 import type { UploadedFile } from '@/modules/resume/extractTextService/types.js';
 
 const { pdfGetText, pdfDestroy, mammothExtractRawText } = vi.hoisted(() => ({
@@ -27,8 +27,38 @@ const createFile = (originalname: string, buffer: Buffer): UploadedFile => ({
   buffer,
 });
 
+const createDocxBuffer = (declaredSize: number): Buffer => {
+  const name = Buffer.from('word/document.xml');
+
+  const localHeader = Buffer.alloc(30);
+  localHeader.writeUInt32LE(0x04034b50, 0);
+  localHeader.writeUInt16LE(20, 4);
+  localHeader.writeUInt32LE(declaredSize, 18);
+  localHeader.writeUInt32LE(declaredSize, 22);
+  localHeader.writeUInt16LE(name.length, 26);
+
+  const centralHeader = Buffer.alloc(46);
+  centralHeader.writeUInt32LE(0x02014b50, 0);
+  centralHeader.writeUInt16LE(20, 4);
+  centralHeader.writeUInt16LE(20, 6);
+  centralHeader.writeUInt32LE(declaredSize, 20);
+  centralHeader.writeUInt32LE(declaredSize, 24);
+  centralHeader.writeUInt16LE(name.length, 28);
+  centralHeader.writeUInt32LE(localHeader.length + name.length, 42);
+
+  const endOfCentralDirectory = Buffer.alloc(22);
+  endOfCentralDirectory.writeUInt32LE(0x06054b50, 0);
+  endOfCentralDirectory.writeUInt16LE(1, 8);
+  endOfCentralDirectory.writeUInt16LE(1, 10);
+  endOfCentralDirectory.writeUInt32LE(centralHeader.length + name.length, 12);
+  endOfCentralDirectory.writeUInt32LE(localHeader.length + name.length, 16);
+
+  return Buffer.concat([localHeader, name, centralHeader, name, endOfCentralDirectory]);
+};
+
 const pdfBuffer = Buffer.from('%PDF-1.7\n');
-const docxBuffer = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
+const docxBuffer = createDocxBuffer(256);
+const malformedDocxBuffer = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
 
 describe('extractResumeText', () => {
   beforeEach(() => {
@@ -71,6 +101,26 @@ describe('extractResumeText', () => {
       name: 'TextExtractionError',
       code: FILE_ERROR_CODES.TEXT_TOO_LARGE,
     });
+  });
+
+  test(`Throws ${FILE_ERROR_CODES.TEXT_TOO_LARGE} if the .docx archive expands beyond the limit`, async () => {
+    const oversizedBuffer = createDocxBuffer(MAX_ARCHIVE_UNCOMPRESSED_BYTES + 1);
+
+    await expect(extractDocumentText(createFile('resume.docx', oversizedBuffer))).rejects.toMatchObject({
+      name: 'TextExtractionError',
+      code: FILE_ERROR_CODES.TEXT_TOO_LARGE,
+    });
+
+    expect(mammothExtractRawText).not.toHaveBeenCalled();
+  });
+
+  test(`Throws ${FILE_ERROR_CODES.INVALID_FILE_CONTENT} if the .docx archive is malformed`, async () => {
+    await expect(extractDocumentText(createFile('resume.docx', malformedDocxBuffer))).rejects.toMatchObject({
+      name: 'TextExtractionError',
+      code: FILE_ERROR_CODES.INVALID_FILE_CONTENT,
+    });
+
+    expect(mammothExtractRawText).not.toHaveBeenCalled();
   });
 
   test(`Throws ${FILE_ERROR_CODES.UNSUPPORTED_FILE_TYPE} error if extension is not correct`, async () => {
