@@ -23,7 +23,7 @@ export const extractors: Readonly<Record<string, Extractor>> = {
     extract: async buffer => {
       const parser = new PDFParse({ data: buffer });
       try {
-        return (await parser.getText()).text;
+        return (await parser.getText({ pageJoiner: '' })).text;
       } finally {
         await parser.destroy();
       }
