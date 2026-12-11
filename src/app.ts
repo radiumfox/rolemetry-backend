@@ -8,9 +8,11 @@ import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
+import {type Request, type Response, type NextFunction} from 'express';
 
 import { env } from '@/config/env.js';
 import {swaggerJsdocOptions} from '@/config/swaggerJsdocOptions.js';
+import {mapError} from '@/lib/errors/mapper.js';
 
 export const app = express();
 
@@ -41,3 +43,12 @@ app.use(
 app.use(`${API_PREFIX}/analyses`, analysisRouter);
 app.use(`${API_PREFIX}/resumes`, resumeRouter);
 app.use(`${API_PREFIX}/job-postings`, jobPostingRouter);
+
+app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  const { status, code, message } = mapError(error);
+  res.status(status).json({ status, code, message });
+});

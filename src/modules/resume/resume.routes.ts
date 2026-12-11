@@ -1,8 +1,8 @@
 import express from 'express';
-import { validateBody } from '@/lib/validation/validateBody.js';
 import { validateParams } from '@/lib/validation/validateParams.js';
-import { createResumeSchema, deleteResumeByIdSchema, getResumeByIdSchema } from '@/modules/resume/resume.schemas.js';
+import { deleteResumeByIdSchema, getResumeByIdSchema } from '@/modules/resume/resume.schemas.js';
 import { getResumes, getResumeById, createResume, deleteResumeById } from '@/modules/resume/resume.controllers.js';
+import {upload} from '@/modules/resume/fileUploadService/upload.js';
 
 export const resumeRouter = express.Router();
 
@@ -63,9 +63,9 @@ resumeRouter.get('/:id', validateParams(getResumeByIdSchema), getResumeById);
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/CreateResumeRequest'
+ *             $ref: '#/components/schemas/UploadResumeRequest'
  *     responses:
  *       '201':
  *         description: Resume created successfully
@@ -74,13 +74,13 @@ resumeRouter.get('/:id', validateParams(getResumeByIdSchema), getResumeById);
  *             schema:
  *               $ref: '#/components/schemas/Resume'
  *       '400':
- *         $ref: '#/components/responses/ValidationError'
- *       '409':
- *         $ref: '#/components/responses/ApiError'
+ *         $ref: '#/components/responses/ResumeUploadRejected'
+ *       '413':
+ *         $ref: '#/components/responses/ResumeFileTooLarge'
  *       default:
  *         $ref: '#/components/responses/ApiError'
  */
-resumeRouter.post('/', validateBody(createResumeSchema), createResume);
+resumeRouter.post('/', upload.single('file'), createResume);
 
 /**
  * @openapi

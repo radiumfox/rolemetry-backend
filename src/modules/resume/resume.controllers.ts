@@ -1,8 +1,11 @@
-import { mapError } from '@/lib/errors/mapper.js';
-import { getQueries } from '@/lib/db/queries.js';
-import { type Request, type Response } from 'express';
-import { RESUME_ALLOWED_FIELDS, RESUMES_TABLE_NAME } from './config.js';
-import { CreateResumeInput, DeleteResumeByIdInput, GetResumeByIdInput } from '@/modules/resume/resume.schemas.js';
+import {mapError} from '@/lib/errors/mapper.js';
+import {getQueries} from '@/lib/db/queries.js';
+import {type Request, type Response} from 'express';
+import {RESUME_ALLOWED_FIELDS, RESUMES_TABLE_NAME} from './config.js';
+import {DeleteResumeByIdInput, GetResumeByIdInput} from '@/modules/resume/resume.schemas.js';
+import {HttpError} from '@/lib/errors/httpError.js';
+import {FILE_ERROR_CODES} from '@/lib/errors/constants.js';
+import {extractDocumentText} from '@/modules/resume/extractTextService/extractText.js';
 
 const {
   getAll,
@@ -37,14 +40,16 @@ export const getResumeById = function (req: Request<GetResumeByIdInput>, res: Re
   });
 };
 
-export const createResume = function (req: Request<object, object, CreateResumeInput>, res: Response) {
-  const file_name = req.body.file_name;
-  const extracted_text = req.body.extracted_text;
-  const created_at = req.body.created_at;
+export const createResume = async function (req: Request, res: Response) {
+  if (!req.file) {
+    throw new HttpError(400, FILE_ERROR_CODES.MISSING_FILE, 'A file is required.');
+  }
+
+  const { fileName, text } = await extractDocumentText(req.file);
 
   addSingle(
     RESUME_ALLOWED_FIELDS,
-    [file_name, extracted_text, created_at],
+    [fileName, text],
     (error, result) => {
       if (error) {
         const { status, code, message } = mapError(error);
