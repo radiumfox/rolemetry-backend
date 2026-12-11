@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { TextExtractionError } from './utils/errors.js';
+import { HttpError } from '@/lib/errors/httpError.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
 import { normalizeText } from './utils/normalizeText.js';
 import { extractors } from './utils/extractors.js';
@@ -38,6 +39,10 @@ export const extractDocumentText = async (file: UploadedFile): Promise<Extracted
   try {
     raw = await extractor.extract(file.buffer);
   } catch (cause) {
+    if (cause instanceof HttpError) {
+      throw cause;
+    }
+
     throw new TextExtractionError(FILE_ERROR_CODES.TEXT_EXTRACTION_FAILED, 'Could not extract text from the uploaded file.', { cause });
   }
 
