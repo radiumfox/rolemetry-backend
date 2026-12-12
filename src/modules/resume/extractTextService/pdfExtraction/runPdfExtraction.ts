@@ -1,7 +1,12 @@
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { MAX_CONCURRENT_PDF_EXTRACTIONS, MAX_QUEUED_PDF_EXTRACTIONS, PDF_EXTRACTION_TIMEOUT_MS, PDF_WORKER_MAX_HEAP_MB } from './config.js';
+import {
+  MAX_CONCURRENT_PDF_EXTRACTIONS,
+  MAX_QUEUED_PDF_EXTRACTIONS,
+  PDF_EXTRACTION_TIMEOUT_MS,
+  PDF_WORKER_MAX_HEAP_MB
+} from './config.js';
 import { TextExtractionError } from '../errors.js';
 import { createExtractionQueue } from './extractionQueue.js';
 import type { PdfExtractionJob, PdfExtractionResult } from './types.js';

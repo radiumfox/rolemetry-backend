@@ -2,7 +2,7 @@ import express from 'express';
 import { validateParams } from '@/lib/validation/validateParams.js';
 import { deleteResumeByIdSchema, getResumeByIdSchema } from '@/modules/resume/resume.schemas.js';
 import { getResumes, getResumeById, createResume, deleteResumeById } from '@/modules/resume/resume.controllers.js';
-import {upload} from '@/modules/resume/fileUploadService/upload.js';
+import {fileUploadService} from '@/modules/resume/fileUploadService/fileUploadService.js';
 
 export const resumeRouter = express.Router();
 
@@ -80,7 +80,7 @@ resumeRouter.get('/:id', validateParams(getResumeByIdSchema), getResumeById);
  *       default:
  *         $ref: '#/components/responses/ApiError'
  */
-resumeRouter.post('/', upload.single('file'), createResume);
+resumeRouter.post('/', fileUploadService.single('file'), createResume);
 
 /**
  * @openapi

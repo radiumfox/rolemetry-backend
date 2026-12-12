@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { extractDocumentText } from '@/modules/resume/extractTextService/extractText.js';
-import { TextExtractionError } from './utils/errors.js';
+import { readFile } from 'node:fs/promises';
+import { MINIMAL_RESUME_DOCX_PATH, OVERSIZED_DECLARED_SIZE_DOCX_PATH } from '@test/fixtures/index.js';
+import { extractDocumentText } from './extractText.js';
+import { TextExtractionError } from './errors.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { MAX_ARCHIVE_UNCOMPRESSED_BYTES, MAX_EXTRACTED_TEXT_CHARS } from '@/modules/resume/extractTextService/config.js';
-import type { UploadedFile } from '@/modules/resume/extractTextService/types.js';
+import { MAX_EXTRACTED_TEXT_CHARS } from './config.js';
+import type { UploadedFile } from './types.js';
 
 const { runPdfExtraction, mammothExtractRawText } = vi.hoisted(() => ({
   runPdfExtraction: vi.fn<(buffer: Buffer) => Promise<string>>(),
-  mammothExtractRawText: vi.fn<(input: { buffer: Buffer }) => Promise<{ value: string; messages: string[] }>>(),
+  mammothExtractRawText: vi.fn<typeof import('mammoth')['extractRawText']>(),
 }));
 
-vi.mock('@/modules/resume/extractTextService/utils/pdfExtraction/runPdfExtraction.js', () => ({
-  runPdfExtraction,
-}));
+vi.mock(import('./pdfExtraction/runPdfExtraction.js'), () => ({ runPdfExtraction }));
 
 vi.mock('mammoth', () => ({
   default: { extractRawText: mammothExtractRawText },
@@ -23,37 +23,9 @@ const createFile = (originalname: string, buffer: Buffer): UploadedFile => ({
   buffer,
 });
 
-const createDocxBuffer = (declaredSize: number): Buffer => {
-  const name = Buffer.from('word/document.xml');
-
-  const localHeader = Buffer.alloc(30);
-  localHeader.writeUInt32LE(0x04034b50, 0);
-  localHeader.writeUInt16LE(20, 4);
-  localHeader.writeUInt32LE(declaredSize, 18);
-  localHeader.writeUInt32LE(declaredSize, 22);
-  localHeader.writeUInt16LE(name.length, 26);
-
-  const centralHeader = Buffer.alloc(46);
-  centralHeader.writeUInt32LE(0x02014b50, 0);
-  centralHeader.writeUInt16LE(20, 4);
-  centralHeader.writeUInt16LE(20, 6);
-  centralHeader.writeUInt32LE(declaredSize, 20);
-  centralHeader.writeUInt32LE(declaredSize, 24);
-  centralHeader.writeUInt16LE(name.length, 28);
-  centralHeader.writeUInt32LE(localHeader.length + name.length, 42);
-
-  const endOfCentralDirectory = Buffer.alloc(22);
-  endOfCentralDirectory.writeUInt32LE(0x06054b50, 0);
-  endOfCentralDirectory.writeUInt16LE(1, 8);
-  endOfCentralDirectory.writeUInt16LE(1, 10);
-  endOfCentralDirectory.writeUInt32LE(centralHeader.length + name.length, 12);
-  endOfCentralDirectory.writeUInt32LE(localHeader.length + name.length, 16);
-
-  return Buffer.concat([localHeader, name, centralHeader, name, endOfCentralDirectory]);
-};
-
 const pdfBuffer = Buffer.from('%PDF-1.7\n');
-const docxBuffer = createDocxBuffer(256);
+const docxBuffer = await readFile(MINIMAL_RESUME_DOCX_PATH);
+const oversizedDocxBuffer = await readFile(OVERSIZED_DECLARED_SIZE_DOCX_PATH);
 const malformedDocxBuffer = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
 
 describe('extractResumeText', () => {
@@ -74,19 +46,15 @@ describe('extractResumeText', () => {
     });
   });
 
-  test('Extracts text from .docx file', async () => {
-    mammothExtractRawText.mockResolvedValue({
-      value: '\uFEFF  Jane Doe\r\nSenior Developer\rSame  \t\n',
-      messages: [],
-    });
+  test('Extracts text from a .docx file', async () => {
+    const { default: actualMammoth } = await vi.importActual<{ default: typeof import('mammoth') }>('mammoth');
+    mammothExtractRawText.mockImplementationOnce(input => actualMammoth.extractRawText(input));
 
-    const result = await extractDocumentText(createFile('resume.docx', docxBuffer));
+    const result = await extractDocumentText(createFile('minimal-resume.docx', docxBuffer));
 
-    expect(mammothExtractRawText).toHaveBeenCalledOnce();
-    expect(mammothExtractRawText).toHaveBeenCalledWith({ buffer: docxBuffer });
     expect(result).toEqual({
-      fileName: 'resume.docx',
-      text: 'Jane Doe\nSenior Developer\nSame',
+      fileName: 'minimal-resume.docx',
+      text: 'Jane Doe\n\nSenior Developer',
     });
   });
 
@@ -100,9 +68,7 @@ describe('extractResumeText', () => {
   });
 
   test(`Throws ${FILE_ERROR_CODES.TEXT_TOO_LARGE} if the .docx archive expands beyond the limit`, async () => {
-    const oversizedBuffer = createDocxBuffer(MAX_ARCHIVE_UNCOMPRESSED_BYTES + 1);
-
-    await expect(extractDocumentText(createFile('resume.docx', oversizedBuffer))).rejects.toMatchObject({
+    await expect(extractDocumentText(createFile('resume.docx', oversizedDocxBuffer))).rejects.toMatchObject({
       name: 'TextExtractionError',
       code: FILE_ERROR_CODES.TEXT_TOO_LARGE,
     });
