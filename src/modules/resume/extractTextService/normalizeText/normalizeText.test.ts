@@ -1,7 +1,7 @@
 import { expect, test, describe } from 'vitest';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
 import { normalizeText } from './normalizeText.js';
-import { TextExtractionError } from './errors.js';
+import { TextExtractionError } from '../errors.js';
 
 const raw = '\uFEFF  Jane Doe\r\nSenior Developer\rSame  \t\n';
 const rawEmpty = '\uFEFF \r\n\t \r';

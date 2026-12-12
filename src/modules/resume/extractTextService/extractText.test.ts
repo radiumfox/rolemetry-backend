@@ -1,18 +1,16 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { extractDocumentText } from '@/modules/resume/extractTextService/extractText.js';
-import { TextExtractionError } from './utils/errors.js';
+import { extractDocumentText } from './extractText.js';
+import { TextExtractionError } from './errors.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { MAX_ARCHIVE_UNCOMPRESSED_BYTES, MAX_EXTRACTED_TEXT_CHARS } from '@/modules/resume/extractTextService/config.js';
-import type { UploadedFile } from '@/modules/resume/extractTextService/types.js';
+import { MAX_ARCHIVE_UNCOMPRESSED_BYTES, MAX_EXTRACTED_TEXT_CHARS } from './config.js';
+import type { UploadedFile } from './types.js';
 
 const { runPdfExtraction, mammothExtractRawText } = vi.hoisted(() => ({
   runPdfExtraction: vi.fn<(buffer: Buffer) => Promise<string>>(),
   mammothExtractRawText: vi.fn<(input: { buffer: Buffer }) => Promise<{ value: string; messages: string[] }>>(),
 }));
 
-vi.mock('@/modules/resume/extractTextService/utils/pdfExtraction/runPdfExtraction.js', () => ({
-  runPdfExtraction,
-}));
+vi.mock(import('./pdfExtraction/runPdfExtraction.js'), () => ({ runPdfExtraction }));
 
 vi.mock('mammoth', () => ({
   default: { extractRawText: mammothExtractRawText },

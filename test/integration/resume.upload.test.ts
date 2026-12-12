@@ -2,7 +2,7 @@ import request from 'supertest';
 import { describe, expect, test } from 'vitest';
 import { vi } from 'vitest';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { MAX_UPLOAD_BYTES } from '@/modules/resume/fileUploadService/upload.js';
+import { MAX_UPLOAD_BYTES } from '@/modules/resume/fileUploadService/fileUploadService.js';
 import { MAX_EXTRACTED_TEXT_CHARS } from '@/modules/resume/extractTextService/config.js';
 
 process.env.NODE_ENV = 'test';
@@ -21,7 +21,7 @@ vi.mock('@/lib/db/queries.js', () => ({
 const { app } = await import('@/app.js');
 
 describe('Upload resume file', () => {
-  test('Can successfully upload and parse a text document', async () => {
+  test('Can successfully fileUploadService and parse a text document', async () => {
 
     const res = await request(app)
       .post('/api/v1/resumes')

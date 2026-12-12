@@ -1,8 +1,8 @@
 import { PDFParse } from 'pdf-parse';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { MAX_EXTRACTED_TEXT_CHARS } from '../../config.js';
+import { MAX_EXTRACTED_TEXT_CHARS } from '../config.js';
 import { TextExtractionError } from '../errors.js';
-import { normalizeText } from '../normalizeText.js';
+import { normalizeText } from '../normalizeText/normalizeText.js';
 import type { PdfExtractionJob, PdfExtractionResult } from './types.js';
 
 export const extractPdfText = async (data: Uint8Array): Promise<string> => {

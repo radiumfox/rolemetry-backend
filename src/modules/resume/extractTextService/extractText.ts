@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { TextExtractionError } from './utils/errors.js';
+import { TextExtractionError } from './errors.js';
 import { HttpError } from '@/lib/errors/httpError.js';
 import { FILE_ERROR_CODES } from '@/lib/errors/constants.js';
-import { normalizeText } from './utils/normalizeText.js';
-import { extractors } from './utils/extractors.js';
+import { normalizeText } from './normalizeText/normalizeText.js';
+import { extractors } from './extractors.js';
 import { MAX_ARCHIVE_UNCOMPRESSED_BYTES, MAX_EXTRACTED_TEXT_CHARS } from './config.js';
 import type { ExtractedResumeText, UploadedFile } from './types.js';
 
